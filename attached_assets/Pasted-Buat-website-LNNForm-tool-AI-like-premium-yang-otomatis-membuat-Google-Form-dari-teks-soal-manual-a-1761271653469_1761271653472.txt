@@ -1,0 +1,290 @@
+Buat website LNNForm, tool AI-like premium yang otomatis membuat Google Form dari teks soal manual atau file .txt, dengan UI profesional, sistem delay, login Google OAuth2, dan admin console tersembunyi.
+Semua frontend + backend dijalankan di Vercel (serverless Express API).
+
+
+
+
+---
+
+⚙️ STACK
+
+Frontend: React + Tailwind CSS + Framer Motion
+
+Backend: Node.js (Express, di folder /api)
+
+Auth: Google OAuth2
+
+Hosting: Vercel (single repo full stack)
+
+DB (opsional): JSON local / Supabase
+
+
+
+---
+
+🎨 UI / UX STYLE
+
+Desain profesional, mewah, lembut (soft lavender + pearl white)
+
+Font: Poppins / Inter
+
+Rounded besar (rounded-2xl), shadow lembut
+
+Animasi smooth menggunakan framer-motion
+
+Tidak terlihat seperti website developer, tapi seperti aplikasi premium AI modern
+
+Responsif di semua device
+
+
+
+---
+
+🧩 FITUR UTAMA
+
+1️⃣ Input Soal
+
+User bisa upload .txt atau ketik manual di textarea besar.
+
+Parsing otomatis ke JSON.
+
+Contoh format:
+
+1. Ibukota Indonesia adalah...
+A. Bandung
+B. Jakarta
+C. Surabaya
+D. Medan
+Jawaban: B
+
+Dropdown pilihan format opsi: ABCD / abcde.
+
+
+2️⃣ Link Form
+
+User tempel link form kosong dari Google Form.
+
+Sistem ekstrak otomatis formId.
+
+
+3️⃣ Auto Generate
+
+Parse teks → kirim ke backend → gunakan Google Forms API (batchUpdate)
+
+Buat pertanyaan otomatis dalam form user.
+
+Tampilkan animasi “✨ Generating your form...”
+
+Setelah selesai:
+
+✅ Link edit form
+
+🔗 Link isi form
+
+
+
+
+---
+
+🔐 LOGIN GOOGLE
+
+Login via Google OAuth2 (@react-oauth/google)
+
+Ambil access_token untuk akses Google Forms API
+
+Setelah login tampil foto profil + nama di navbar
+
+Simpan token di session localStorage
+
+
+
+---
+
+🕒 SISTEM DELAY & PREMIUM
+
+Penggunaan ke-1 → tanpa delay
+
+Ke-2 → delay 5 menit
+
+Ke-3 → delay 10 menit
+
+Setiap pemakaian bertambah +5 menit
+
+Countdown realtime:
+
+Anda dapat menggunakan tools ini lagi dalam 5 menit 60 detik
+
+Tampilan countdown elegan dengan animasi angka berjalan.
+
+Tombol Upgrade ke PRO → redirect ke /pricing
+
+Mode PRO → tanpa delay, akses unlimited
+
+
+
+---
+
+💎 HALAMAN PREMIUM
+
+/pricing
+
+Tampilkan 3 paket:
+
+StarterPack → Gratis
+
+Premium → Rp12.000
+
+Premium+ → Rp22.000
+
+
+Kartu harga elegan, ada efek hover glow.
+
+Tombol “Upgrade Sekarang” ubah status user jadi PRO (dummy toggle).
+
+
+
+---
+
+✨ FITUR TAMBAHAN GACOR
+
+🔄 Preview sebelum kirim
+
+✍️ Edit pertanyaan sebelum upload
+
+🎲 Acak soal & jawaban
+
+🌙 Mode gelap otomatis
+
+🧠 AI Formatter → perapian format soal
+
+💾 Simpan draft lokal
+
+🕹️ History 3 form terakhir
+
+🧊 Tooltip interaktif
+
+🔔 Notifikasi sukses & gagal dengan motion fade
+
+
+
+---
+
+🧑‍💻 ADMIN CONSOLE (HIDDEN)
+
+Route: /admin/login (tidak muncul di navbar dan tidak bisa diakses lewat UI umum)
+
+Login credential tetap:
+
+Email: admin@lnnform.com
+
+Password: lnnform
+
+
+Setelah login → redirect ke /admin/dashboard
+
+Dashboard berisi:
+
+Daftar user terdaftar (nama, email, paket, jumlah penggunaan)
+
+Tombol edit pricing:
+
+StarterPack → default Rp0
+
+Premium → default Rp12k
+
+Premium+ → default Rp22k
+
+
+Admin bisa ubah angka harga langsung di dashboard
+
+
+UI admin console wajib super elegan, dark modern dengan card transparan blur (glassmorphism)
+
+Gunakan animasi halus dan efek glow
+
+Proteksi route → hanya bisa diakses dengan token admin (local session)
+
+
+
+---
+
+🧱 STRUKTUR PROJECT
+
+/lnnform/
+│
+├── /src/
+│   ├── pages/
+│   │   ├── index.jsx            # Landing + input form
+│   │   ├── preview.jsx          # Preview soal
+│   │   ├── pricing.jsx          # Halaman upgrade
+│   │   ├── login.jsx            # Google login
+│   │   ├── history.jsx          # History
+│   │   ├── admin/
+│   │   │   ├── login.jsx
+│   │   │   └── dashboard.jsx
+│   ├── components/
+│   │   ├── Navbar.jsx
+│   │   ├── InputCard.jsx
+│   │   ├── CountdownTimer.jsx
+│   │   ├── PricingCard.jsx
+│   │   ├── PreviewQuestion.jsx
+│   │   ├── AdminCard.jsx
+│   │   └── LoadingAnim.jsx
+│   ├── utils/
+│   │   ├── parseQuestions.js
+│   │   ├── delayManager.js
+│   │   ├── authGuard.js
+│   │   └── apiClient.js
+│   ├── styles/theme.css
+│   └── App.jsx
+│
+├── /api/
+│   ├── forms.js     # handle create form via Google Forms API
+│   ├── auth.js      # handle Google OAuth2 login
+│   ├── delay.js     # delay middleware per user
+│   └── admin.js     # admin route (get/update pricing)
+│
+├── vercel.json
+├── package.json
+└── README.md
+
+
+---
+
+🔧 BACKEND (Serverless di /api)
+
+Gunakan Express wrapped handler:
+
+import express from "express";
+import { VercelRequest, VercelResponse } from '@vercel/node';
+const app = express();
+app.use(express.json());
+// route di sini...
+export default app;
+
+/api/forms → buat & isi form
+
+/api/auth → handle OAuth2 token
+
+/api/admin → update pricing & lihat user
+
+/api/delay → hitung delay dinamis
+
+
+
+---
+
+🧰 ENV CONFIG
+
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+SESSION_SECRET=
+BACKEND_URL=https://lnnform.vercel.app/api
+FRONTEND_URL=https://lnnform.vercel.app
+
+
+---
+
+🪶 FOOTER
+
+© 2025 lnnzphry — All Rights Reserved
